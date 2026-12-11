@@ -1,0 +1,33 @@
+@{
+    Layout = "_Layout";
+    var ev = (Event)ViewData["Event"]!;
+    var current = $"{ViewContext.RouteData.Values["controller"]}.{ViewContext.RouteData.Values["action"]}";
+    (string Number, string Label, string Controller, string Action)[] steps =
+    [
+        ("1", "Details", "Events", "Edit"),
+        ("2", "Landing page", "LandingPage", "Index"),
+        ("3", "Form", "FormBuilder", "Index"),
+        ("4", "Tickets", "Tickets", "Index"),
+        ("5", ev.Status == EventStatus.Draft ? "Publish" : "Overview", "Events", "Overview"),
+        ("", "Participants", "Participants", "Index")
+    ];
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3 no-print">
+    <a asp-controller="Dashboard" asp-action="Index" class="text-secondary text-decoration-none">Dashboard</a>
+    <span class="text-secondary" aria-hidden="true">/</span>
+    <h1 class="h4 mb-0 text-break">@ev.Name</h1>
+    <partial name="_StatusBadge" model="ev" />
+</div>
+<nav class="steps mb-4 no-print" aria-label="Event steps">
+    @foreach (var step in steps)
+    {
+        var isActive = current == $"{step.Controller}.{step.Action}" || (step.Controller == "Participants" && current.StartsWith("Participants."));
+        <a class="step @(isActive ? "active" : null)" aria-current="@(isActive ? "page" : null)"
+           href="@Url.Action(step.Action, step.Controller, new { eventId = ev.Id, registrationId = "" })">
+            @if (step.Number != "") { <span class="step-number">@step.Number</span> }
+            @step.Label
+        </a>
+    }
+</nav>
+@RenderBody()
+@section Scripts { @await RenderSectionAsync("Scripts", required: false) }

@@ -1,0 +1,30 @@
+@model AdminDashboardModel
+@{ ViewData["Title"] = "Organizations"; }
+<h1 class="h3 mb-3">Platform overview</h1>
+<div class="stats mb-4">
+    <div class="stat"><div class="stat-value">@Model.Organizations</div>Organizations</div>
+    <div class="stat"><div class="stat-value">@Model.Events</div>Events</div>
+    <div class="stat"><div class="stat-value">@Model.Registrations</div>Registrations</div>
+</div>
+<div class="card"><div class="table-responsive">
+    <table class="table mb-0 align-middle">
+        <thead><tr><th>Organization</th><th>Email</th><th class="text-end">Events</th><th class="text-end">Registrations</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr>
+                    <td>@row.Name</td><td>@row.Email</td>
+                    <td class="text-end">@row.Events</td><td class="text-end">@row.Registrations</td>
+                    <td><span class="badge @(row.IsActive ? "text-bg-success" : "text-bg-secondary")">@(row.IsActive ? "Active" : "Deactivated")</span></td>
+                    <td class="text-end">
+                        <form asp-action="SetActive" asp-route-id="@row.Id" asp-route-active="@(!row.IsActive)" method="post"
+                              data-confirm="@(row.IsActive ? $"Deactivate {row.Name}? They will be signed out and their events hidden." : null)">
+                            <button class="btn btn-sm @(row.IsActive ? "btn-outline-danger" : "btn-outline-success")">@(row.IsActive ? "Deactivate" : "Activate")</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div></div>
+@if (Model.Rows.Count == 0) { <div class="empty-state"><p class="mb-0">No organizations have signed up yet.</p></div> }

@@ -1,0 +1,20 @@
+@model List<Event>
+@if (Model.Count == 0)
+{
+    <div class="empty-state"><p class="mb-0">@ViewData["Empty"]</p></div>
+    return;
+}
+<div class="list-group">
+    @foreach (var ev in Model)
+    {
+        <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3"
+           asp-controller="Events" asp-action="Overview" asp-route-eventId="@ev.Id">
+            <div>
+                <div class="fw-semibold text-break">@ev.Name <partial name="_StatusBadge" model="ev" /></div>
+                <div class="small text-secondary">@ev.Date.ToString("ddd, d MMM yyyy"), @ev.StartTime.ToString("h:mm tt")</div>
+            </div>
+            <div class="text-end small text-nowrap"><strong>@ev.RegisteredCount</strong> registered<br />
+                <span class="text-secondary">@ev.SeatsRemaining seats left</span></div>
+        </a>
+    }
+</div>

@@ -1,0 +1,33 @@
+@model FormField
+@using EventPlatform.Web.Controllers
+@* data-for lists the field types each input applies to; site.js shows and hides them. *@
+@{
+    var id = Model.Id;
+    var options = string.Join("\n", Model.Options.Select(o => o.Text));
+    string? N(decimal? value) => value?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}
+<label class="form-label" for="label-@id">Label</label>
+<input class="form-control mb-2" id="label-@id" name="Label" value="@Model.Label" required maxlength="120" />
+<label class="form-check mb-2">
+    <input class="form-check-input" type="checkbox" name="IsRequired" value="true" checked="@Model.IsRequired" disabled="@FormBuilderController.IsLocked(Model)" /> Required
+</label>
+<div data-for="ShortText LongText Email Phone Number">
+    <label class="form-label" for="ph-@id">Placeholder</label>
+    <input class="form-control mb-2" id="ph-@id" name="Placeholder" value="@Model.Placeholder" maxlength="120" />
+</div>
+<div data-for="Dropdown Radio Checkbox">
+    <label class="form-label" for="opt-@id">Options <span class="text-secondary small">(one per line)</span></label>
+    <textarea class="form-control mb-2" id="opt-@id" name="OptionsText" rows="4">@options</textarea>
+</div>
+<div class="row g-2 mb-2" data-for="ShortText LongText">
+    <div class="col-6"><label class="form-label small" for="minl-@id">Minimum length</label>
+        <input class="form-control form-control-sm" id="minl-@id" name="MinLength" type="number" min="0" value="@Model.MinLength" /></div>
+    <div class="col-6"><label class="form-label small" for="maxl-@id">Maximum length</label>
+        <input class="form-control form-control-sm" id="maxl-@id" name="MaxLength" type="number" min="1" value="@Model.MaxLength" /></div>
+</div>
+<div class="row g-2 mb-2" data-for="Number">
+    <div class="col-6"><label class="form-label small" for="minv-@id">Minimum value</label>
+        <input class="form-control form-control-sm" id="minv-@id" name="MinValue" type="number" step="any" value="@N(Model.MinValue)" /></div>
+    <div class="col-6"><label class="form-label small" for="maxv-@id">Maximum value</label>
+        <input class="form-control form-control-sm" id="maxv-@id" name="MaxValue" type="number" step="any" value="@N(Model.MaxValue)" /></div>
+</div>

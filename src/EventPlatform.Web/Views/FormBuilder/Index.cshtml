@@ -1,0 +1,69 @@
+@model Event
+@using EventPlatform.Web.Controllers
+@{
+    Layout = "_EventLayout";
+    ViewData["Title"] = "Registration form";
+    var existing = Model.FormFields.Select(f => f.Label).ToHashSet();
+}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h2 class="h5">Your form</h2>
+        <p class="text-secondary small">Participants fill this in on the event page, in this order.</p>
+        <div data-sortable="@Url.Action("Order", new { eventId = Model.Id })">
+            @foreach (var field in Model.FormFields)
+            {
+                <div class="card mb-2 sortable" data-id="@field.Id">
+                    <div class="builder-bar">
+                        <span class="drag-handle" draggable="true" title="Drag to reorder" aria-hidden="true">&#8942;&#8942;</span>
+                        <div class="flex-grow-1 text-break"><strong>@field.Label</strong>
+                            @if (field.IsRequired) { <span class="text-danger" title="Required">*</span> }
+                            <span class="text-secondary small">@field.Type.DisplayName()</span></div>
+                        <form asp-action="Move" asp-route-eventId="@Model.Id" asp-route-fieldId="@field.Id" asp-route-up="true" method="post">
+                            <button class="btn btn-sm btn-light" aria-label="Move @field.Label up">&uarr;</button></form>
+                        <form asp-action="Move" asp-route-eventId="@Model.Id" asp-route-fieldId="@field.Id" asp-route-up="false" method="post">
+                            <button class="btn btn-sm btn-light" aria-label="Move @field.Label down">&darr;</button></form>
+                        @if (!FormBuilderController.IsLocked(field))
+                        {
+                            <form asp-action="Delete" asp-route-eventId="@Model.Id" asp-route-fieldId="@field.Id" method="post" data-confirm="Remove this field from the form?">
+                                <button class="btn btn-sm btn-light text-danger" aria-label="Remove @field.Label">Remove</button></form>
+                        }
+                    </div>
+                    <details class="px-3 pb-3">
+                        <summary class="text-primary">Edit field</summary>
+                        <form asp-action="Update" asp-route-eventId="@Model.Id" asp-route-fieldId="@field.Id" method="post" class="mt-2" data-field-form>
+                            <input type="hidden" name="Type" value="@field.Type" data-field-type />
+                            <partial name="_FieldInputs" model="field" />
+                            <button class="btn btn-sm btn-primary">Save field</button>
+                        </form>
+                    </details>
+                </div>
+            }
+        </div>
+        <a class="btn btn-primary mt-2" asp-controller="Tickets" asp-action="Index" asp-route-eventId="@Model.Id">Next: tickets</a>
+    </div>
+    <div class="col-lg-5">
+        <section class="card card-body mb-3">
+            <h2 class="h5">Quick add</h2>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var name in FormPresets.Names.Where(n => !existing.Contains(n)))
+                {
+                    <form asp-action="AddPreset" asp-route-eventId="@Model.Id" method="post">
+                        <input type="hidden" name="name" value="@name" />
+                        <button class="btn btn-sm btn-outline-primary">+ @name</button>
+                    </form>
+                }
+            </div>
+        </section>
+        <section class="card card-body">
+            <h2 class="h5">Add your own field</h2>
+            <form asp-action="Add" asp-route-eventId="@Model.Id" method="post" data-field-form>
+                <label class="form-label" for="newType">Type</label>
+                <select class="form-select mb-2" id="newType" name="Type" data-field-type>
+                    @foreach (var type in Enum.GetValues<FieldType>()) { <option value="@type">@type.DisplayName()</option> }
+                </select>
+                <partial name="_FieldInputs" model="new FormField()" />
+                <button class="btn btn-primary">Add field</button>
+            </form>
+        </section>
+    </div>
+</div>

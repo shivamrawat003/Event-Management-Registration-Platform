@@ -1,0 +1,72 @@
+@model EventPageModel
+@{
+    Layout = null;
+    var ev = Model.Event;
+    var landing = ev.LandingPage;
+    var banner = landing.BannerPath ?? ev.BannerPath;
+    var highlights = (landing.Highlights ?? "").Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+    var video = LandingDefaults.VideoEmbedUrl(ev.VideoUrl);
+    var isOpen = Model.ClosedReason is null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ev.Name</title>
+    <meta name="description" content="@(landing.Tagline ?? ev.Name)" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=@Uri.EscapeDataString(landing.Font):wght@@400;600;700&display=swap" />
+    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
+</head>
+<body style="@LandingTheme.ToCss(landing)">
+    @if (Model.IsPreview)
+    {
+        <div class="notice">Preview. Only you can see this page here.</div>
+    }
+    @if (ev.Status == EventStatus.Cancelled)
+    {
+        <div class="notice notice-strong" role="alert">This event has been cancelled.</div>
+    }
+
+    <header class="hero hero-@landing.Template.ToString().ToLower() @(banner is null ? "hero-plain" : null)">
+        @if (banner is not null) { <img class="hero-banner" src="@banner" alt="" /> }
+        <div class="hero-text">
+            @if (ev.LogoPath is not null) { <img class="hero-logo" src="@ev.LogoPath" alt="@ev.Name logo" /> }
+            <h1>@landing.Headline</h1>
+            @if (!string.IsNullOrEmpty(landing.Tagline)) { <p class="tagline">@landing.Tagline</p> }
+            <p class="when">@ev.Date.ToString("dddd, d MMMM yyyy")<br />@ev.StartTime.ToString("h:mm tt") to @ev.EndTime.ToString("h:mm tt")<br />@(ev.Mode == EventMode.Online ? "Online event" : ev.Venue)</p>
+            <a class="button" href="#register">@(isOpen ? "Register for free" : "Registration details")</a>
+        </div>
+    </header>
+
+    <main>
+        @if (highlights.Length > 0)
+        {
+            <ul class="highlights">@foreach (var highlight in highlights) { <li>@highlight</li> }</ul>
+        }
+        @if (video is not null)
+        {
+            <section><div class="video"><iframe src="@video" title="@ev.Name video" allowfullscreen loading="lazy"></iframe></div></section>
+        }
+        @foreach (var section in ev.Sections)
+        {
+            <partial name="_Section" model="section" view-data='new ViewDataDictionary(ViewData) { ["Event"] = ev }' />
+        }
+        <section id="register">
+            <h2>Register</h2>
+            @if (isOpen)
+            {
+                <partial name="_RegistrationForm" />
+            }
+            else
+            {
+                @if (Model.FormError is not null) { <p class="form-error" role="alert">@Model.FormError</p> }
+                <p class="closed">@Model.ClosedReason</p>
+            }
+        </section>
+    </main>
+    <footer>Organized by @ev.OrganizerName. Powered by EventHub.</footer>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (Model.FormError is not null) { <script>document.getElementById('register').scrollIntoView();</script> }
+</body>
+</html>

@@ -1,0 +1,84 @@
+@model LandingSection
+@{
+    // What the generic item columns mean for each kind of section. Null hides the input.
+    (string Title, string? Subtitle, string? Body, string? Image) labels = Model.Type switch
+    {
+        SectionType.Schedule => ("Time", "Session", "Details", null),
+        SectionType.Speakers => ("Name", "Role or company", "Short bio", "Photo"),
+        SectionType.Sponsors => ("Sponsor name", "Level, such as Gold", null, "Logo"),
+        SectionType.Faq => ("Question", null, "Answer", null),
+        _ => ("Caption", null, null, "Photo")
+    };
+    var bodyHint = Model.Type switch
+    {
+        SectionType.About => "Leave empty to show the event description.",
+        SectionType.Venue => "Shown under the venue from the event details, for example directions or parking.",
+        SectionType.Contact => "Shown above the organizer's contact details.",
+        _ => "Optional introduction."
+    };
+    var items = Model.Items.Cast<SectionItem?>().Append(null); // null = the blank "add" form
+}
+<form asp-action="SaveSection" asp-route-eventId="@Model.EventId" asp-route-sectionId="@Model.Id" method="post" enctype="multipart/form-data" class="mt-2">
+    <label class="form-label" for="title-@Model.Id">Heading</label>
+    <input class="form-control mb-2" id="title-@Model.Id" name="Title" value="@Model.Title" required maxlength="120" />
+    <label class="form-label" for="body-@Model.Id">Text</label>
+    <textarea class="form-control" id="body-@Model.Id" name="Body" rows="3" maxlength="4000">@Model.Body</textarea>
+    <div class="form-text mb-2">@bodyHint</div>
+    @if (Model.Type is SectionType.About or SectionType.Text or SectionType.Venue)
+    {
+        <label class="form-label" for="image-@Model.Id">Image</label>
+        <input class="form-control mb-2" id="image-@Model.Id" name="ImageFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp" />
+        @if (Model.ImagePath is not null)
+        {
+            <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="RemoveImage" value="true" /> Remove the current image</label>
+        }
+    }
+    <button class="btn btn-sm btn-primary">Save section</button>
+</form>
+@if (Model.Type.HasItems())
+{
+    <hr />
+    @foreach (var item in items)
+    {
+        var key = $"{Model.Id}-{item?.Id ?? 0}";
+        var heading = item is null ? "Add new" : $"{item.Title} {item.Subtitle}".Trim();
+        <details class="item-editor" open="@(item is null)">
+            <summary>@(heading == "" ? "Photo" : heading)</summary>
+            <form asp-action="SaveItem" asp-route-eventId="@Model.EventId" asp-route-sectionId="@Model.Id" method="post" enctype="multipart/form-data" class="row g-2 mt-1">
+                <input type="hidden" name="ItemId" value="@(item?.Id.ToString() ?? "")" />
+                <div class="col-sm-6">
+                    <label class="form-label small" for="t-@key">@labels.Title</label>
+                    <input class="form-control form-control-sm" id="t-@key" name="Title" value="@(item?.Title ?? "")" maxlength="200" required="@(Model.Type != SectionType.Gallery)" />
+                </div>
+                @if (labels.Subtitle is not null)
+                {
+                    <div class="col-sm-6"><label class="form-label small" for="s-@key">@labels.Subtitle</label>
+                        <input class="form-control form-control-sm" id="s-@key" name="Subtitle" value="@(item?.Subtitle ?? "")" maxlength="200" /></div>
+                }
+                @if (labels.Image is not null)
+                {
+                    <div class="col-sm-6"><label class="form-label small" for="i-@key">@labels.Image</label>
+                        <input class="form-control form-control-sm" id="i-@key" name="ImageFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp"
+                               required="@(Model.Type == SectionType.Gallery && item is null)" /></div>
+                }
+                @if (labels.Body is not null)
+                {
+                    <div class="col-12"><label class="form-label small" for="b-@key">@labels.Body</label>
+                        <textarea class="form-control form-control-sm" id="b-@key" name="Body" rows="2" maxlength="2000">@item?.Body</textarea></div>
+                }
+                <div class="col-12"><button class="btn btn-sm btn-outline-primary">@(item is null ? "Add" : "Save")</button></div>
+            </form>
+            @if (item is not null)
+            {
+                <div class="d-flex gap-1 mt-2">
+                    <form asp-action="MoveItem" asp-route-eventId="@Model.EventId" asp-route-sectionId="@Model.Id" asp-route-itemId="@item.Id" asp-route-up="true" method="post">
+                        <button class="btn btn-sm btn-light">Move up</button></form>
+                    <form asp-action="MoveItem" asp-route-eventId="@Model.EventId" asp-route-sectionId="@Model.Id" asp-route-itemId="@item.Id" asp-route-up="false" method="post">
+                        <button class="btn btn-sm btn-light">Move down</button></form>
+                    <form asp-action="DeleteItem" asp-route-eventId="@Model.EventId" asp-route-sectionId="@Model.Id" asp-route-itemId="@item.Id" method="post" data-confirm="Remove this entry?">
+                        <button class="btn btn-sm btn-light text-danger">Remove</button></form>
+                </div>
+            }
+        </details>
+    }
+}

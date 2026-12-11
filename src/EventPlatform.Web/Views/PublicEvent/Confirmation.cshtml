@@ -1,0 +1,29 @@
+@model Registration
+@{
+    ViewData["Title"] = "You're registered";
+    var ev = Model.Event;
+}
+<div class="form-narrow">
+    @if (ev.Status == EventStatus.Cancelled)
+    {
+        <div class="alert alert-danger" role="alert">This event has been cancelled.</div>
+    }
+    <div class="text-center mb-3 no-print">
+        <h1 class="h3">You're registered!</h1>
+        <p class="text-secondary">@(Model.ConfirmationEmailSent ? $"We sent a confirmation to {Model.Email}." : "We could not send the confirmation email, so please save this page.")</p>
+    </div>
+    <article class="ticket-card">
+        <div class="ticket-body">
+            <div class="text-primary fw-semibold">@Model.TicketCategory.Name</div>
+            <h2 class="h4 text-break">@ev.Name</h2>
+            <p class="mb-2">@ev.Date.ToString("dddd, d MMMM yyyy")<br />@ev.StartTime.ToString("h:mm tt") to @ev.EndTime.ToString("h:mm tt")<br /><span class="text-break">@ev.Venue</span></p>
+            <div class="small text-secondary">Name</div><div class="fw-semibold text-break">@Model.FullName</div>
+            <div class="small text-secondary mt-2">Registration ID</div><div class="fw-semibold">@Model.Code</div>
+        </div>
+        <img class="ticket-qr" src="/registration/@Model.Code/qr.png" width="180" height="180" alt="QR code for this ticket" />
+    </article>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-3 no-print">
+        <button type="button" class="btn btn-primary" data-print>Print or save as PDF</button>
+        <a class="btn btn-outline-primary" href="/registration/@Model.Code/qr.png?download=true">Download QR code</a>
+    </div>
+</div>

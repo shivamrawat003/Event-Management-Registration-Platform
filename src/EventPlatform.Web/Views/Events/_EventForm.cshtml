@@ -1,0 +1,87 @@
+@model EventForm
+<div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+<fieldset class="card card-body mb-4">
+    <legend class="h5">Basics</legend>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" placeholder="TechFest 2027" />
+        <span asp-validation-for="Name" class="field-error"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="Description" class="field-error"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Category" class="form-label"></label>
+        <select asp-for="Category" asp-items="new SelectList(LandingDefaults.Categories)" class="form-select">
+            <option value="">Choose a category</option>
+        </select>
+        <span asp-validation-for="Category" class="field-error"></span>
+    </div>
+</fieldset>
+<fieldset class="card card-body mb-4">
+    <legend class="h5">When and where</legend>
+    <div class="row">
+        <div class="col-sm-4 mb-3">
+            <label asp-for="Date" class="form-label"></label>
+            <input asp-for="Date" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+            <span asp-validation-for="Date" class="field-error"></span>
+        </div>
+        <div class="col-sm-4 mb-3">
+            <label asp-for="StartTime" class="form-label"></label>
+            <input asp-for="StartTime" type="time" asp-format="{0:HH:mm}" class="form-control" />
+            <span asp-validation-for="StartTime" class="field-error"></span>
+        </div>
+        <div class="col-sm-4 mb-3">
+            <label asp-for="EndTime" class="form-label"></label>
+            <input asp-for="EndTime" type="time" asp-format="{0:HH:mm}" class="form-control" />
+            <span asp-validation-for="EndTime" class="field-error"></span>
+        </div>
+        <div class="col-sm-4 mb-3">
+            <label asp-for="Mode" class="form-label">Online or offline</label>
+            <select asp-for="Mode" asp-items="Html.GetEnumSelectList<EventMode>()" class="form-select"></select>
+        </div>
+        <div class="col-sm-8 mb-3">
+            <label asp-for="Venue" class="form-label"></label>
+            <input asp-for="Venue" class="form-control" placeholder="Address, or https:// link" />
+            <span asp-validation-for="Venue" class="field-error"></span>
+        </div>
+    </div>
+</fieldset>
+<fieldset class="card card-body mb-4">
+    <legend class="h5">Organizer</legend>
+    <div class="row">
+        <div class="col-sm-4 mb-3">
+            <label asp-for="OrganizerName" class="form-label"></label>
+            <input asp-for="OrganizerName" class="form-control" />
+            <span asp-validation-for="OrganizerName" class="field-error"></span>
+        </div>
+        <div class="col-sm-4 mb-3">
+            <label asp-for="ContactEmail" class="form-label"></label>
+            <input asp-for="ContactEmail" class="form-control" />
+            <span asp-validation-for="ContactEmail" class="field-error"></span>
+        </div>
+        <div class="col-sm-4 mb-3">
+            <label asp-for="ContactPhone" class="form-label"></label>
+            <input asp-for="ContactPhone" type="tel" class="form-control" />
+            <span asp-validation-for="ContactPhone" class="field-error"></span>
+        </div>
+    </div>
+</fieldset>
+<fieldset class="card card-body mb-4">
+    <legend class="h5">Media <span class="text-secondary fs-6 fw-normal">(optional, images up to 5 MB)</span></legend>
+    <div class="row">
+        <div class="col-sm-6 mb-3">
+            <label asp-for="BannerFile" class="form-label"></label>
+            <input asp-for="BannerFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp" class="form-control" />
+        </div>
+        <div class="col-sm-6 mb-3">
+            <label asp-for="LogoFile" class="form-label"></label>
+            <input asp-for="LogoFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp" class="form-control" />
+        </div>
+    </div>
+    <label asp-for="VideoUrl" class="form-label"></label>
+    <input asp-for="VideoUrl" class="form-control" placeholder="YouTube or Vimeo link" />
+    <span asp-validation-for="VideoUrl" class="field-error"></span>
+</fieldset>

@@ -1,0 +1,59 @@
+@model ParticipantsModel
+@{
+    Layout = "_EventLayout";
+    ViewData["Title"] = "Participants";
+    var filter = Model.Filter;
+    var id = Model.Event.Id;
+}
+<form method="get" class="card card-body mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4"><label class="form-label small" for="Search">Search</label>
+            <input class="form-control" id="Search" name="Search" value="@filter.Search" placeholder="Name, email or phone" /></div>
+        <div class="col-md-3"><label class="form-label small" for="TicketId">Ticket</label>
+            <select class="form-select" id="TicketId" name="TicketId">
+                <option value="">All tickets</option>
+                @foreach (var ticket in Model.Event.TicketCategories) { <option value="@ticket.Id" selected="@(ticket.Id == filter.TicketId)">@ticket.Name</option> }
+            </select></div>
+        <div class="col-6 col-md-2"><label class="form-label small" for="From">Registered from</label>
+            <input class="form-control" id="From" name="From" type="date" value="@filter.From?.ToString("yyyy-MM-dd")" /></div>
+        <div class="col-6 col-md-2"><label class="form-label small" for="To">to</label>
+            <input class="form-control" id="To" name="To" type="date" value="@filter.To?.ToString("yyyy-MM-dd")" /></div>
+        <div class="col-md-1"><button class="btn btn-primary w-100">Filter</button></div>
+    </div>
+</form>
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <span>@Model.Total @(Model.Total == 1 ? "participant" : "participants")
+        @if (filter.IsActive) { <a asp-action="Index" asp-route-eventId="@id">Clear filters</a> }</span>
+    @if (Model.Total > 0)
+    {
+        <a class="btn btn-outline-primary btn-sm" asp-action="Export" asp-all-route-data="filter.ToRoute(id)">Export CSV</a>
+    }
+</div>
+@if (Model.Total == 0)
+{
+    <div class="empty-state"><p class="mb-0">@(filter.IsActive ? "No one matches these filters." : "No one has registered yet.")</p></div>
+    return;
+}
+<div class="card"><div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Ticket</th><th>Registered</th></tr></thead>
+        <tbody>
+            @foreach (var r in Model.Items)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-eventId="@id" asp-route-registrationId="@r.Id">@r.FullName</a></td>
+                    <td>@r.Email</td><td>@r.Phone</td><td>@r.TicketCategory.Name</td>
+                    <td class="text-nowrap">@Clock.ToLocal(r.CreatedAtUtc).ToString("d MMM yyyy, h:mm tt")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div></div>
+@if (Model.PageCount > 1)
+{
+    <nav class="d-flex justify-content-between mt-3" aria-label="Pages">
+        @if (filter.Page > 1) { <a asp-action="Index" asp-all-route-data="filter.ToRoute(id, filter.Page - 1)">Previous</a> } else { <span></span> }
+        <span class="text-secondary">Page @filter.Page of @Model.PageCount</span>
+        @if (filter.Page < Model.PageCount) { <a asp-action="Index" asp-all-route-data="filter.ToRoute(id, filter.Page + 1)">Next</a> } else { <span></span> }
+    </nav>
+}

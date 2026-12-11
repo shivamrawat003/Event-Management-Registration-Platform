@@ -1,0 +1,62 @@
+@model Event
+@{
+    Layout = "_EventLayout";
+    ViewData["Title"] = "Tickets";
+    const string Format = "yyyy-MM-ddTHH:mm";
+}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h2 class="h5">Ticket categories</h2>
+        <p class="text-secondary small">All tickets are free. Each category has its own number of seats.</p>
+        @foreach (var ticket in Model.TicketCategories)
+        {
+            <div class="card card-body mb-2">
+                <form id="ticket-@ticket.Id" asp-action="Update" asp-route-eventId="@Model.Id" asp-route-ticketId="@ticket.Id" method="post" class="row g-2">
+                    <div class="col-8"><label class="form-label small" for="n-@ticket.Id">Name</label>
+                        <input class="form-control" id="n-@ticket.Id" name="Name" value="@ticket.Name" required maxlength="60" /></div>
+                    <div class="col-4"><label class="form-label small" for="q-@ticket.Id">Seats</label>
+                        <input class="form-control" id="q-@ticket.Id" name="Quantity" type="number" min="@Math.Max(1, ticket.RegisteredCount)" max="100000" value="@ticket.Quantity" required /></div>
+                    <div class="col-12"><label class="form-label small" for="d-@ticket.Id">Note for participants</label>
+                        <input class="form-control" id="d-@ticket.Id" name="Description" value="@ticket.Description" maxlength="200" /></div>
+                </form>
+                <div class="d-flex align-items-center gap-2 mt-2">
+                    <button class="btn btn-sm btn-primary" form="ticket-@ticket.Id">Save</button>
+                    @if (ticket.RegisteredCount == 0 && Model.TicketCategories.Count > 1)
+                    {
+                        <form asp-action="Delete" asp-route-eventId="@Model.Id" asp-route-ticketId="@ticket.Id" method="post" data-confirm="Remove this category?">
+                            <button class="btn btn-sm btn-light text-danger">Remove</button></form>
+                    }
+                    <span class="text-secondary small ms-auto">@ticket.RegisteredCount taken, @ticket.SeatsRemaining left</span>
+                </div>
+            </div>
+        }
+        <section class="card card-body mt-3">
+            <h3 class="h6">Add a category</h3>
+            <form asp-action="Add" asp-route-eventId="@Model.Id" method="post" class="row g-2">
+                <div class="col-8"><label class="form-label small" for="newName">Name</label>
+                    <input class="form-control" id="newName" name="Name" required maxlength="60" placeholder="Student Pass" /></div>
+                <div class="col-4"><label class="form-label small" for="newQuantity">Seats</label>
+                    <input class="form-control" id="newQuantity" name="Quantity" type="number" min="1" max="100000" required /></div>
+                <div class="col-12"><label class="form-label small" for="newDescription">Note for participants</label>
+                    <input class="form-control" id="newDescription" name="Description" maxlength="200" /></div>
+                <div class="col-12"><button class="btn btn-outline-primary">Add category</button></div>
+            </form>
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <form asp-action="SaveSettings" asp-route-eventId="@Model.Id" method="post" class="card card-body">
+            <h2 class="h5">Registration settings</h2>
+            <label class="form-label" for="MaxRegistrations">Maximum registrations for the event</label>
+            <input class="form-control" id="MaxRegistrations" name="MaxRegistrations" type="number" min="@Math.Max(1, Model.RegisteredCount)" value="@Model.MaxRegistrations" />
+            <div class="form-text mb-3">Leave empty for no limit beyond the seats in each category.</div>
+            <label class="form-label" for="RegistrationOpensAt">Registrations open</label>
+            <input class="form-control" id="RegistrationOpensAt" name="RegistrationOpensAt" type="datetime-local" value="@Model.RegistrationOpensAt?.ToString(Format)" />
+            <div class="form-text mb-3">Leave empty to open as soon as you publish.</div>
+            <label class="form-label" for="RegistrationClosesAt">Registrations close</label>
+            <input class="form-control" id="RegistrationClosesAt" name="RegistrationClosesAt" type="datetime-local" value="@Model.RegistrationClosesAt?.ToString(Format)" max="@Model.EndsAt.ToString(Format)" />
+            <div class="form-text mb-3">Leave empty to close when the event starts.</div>
+            <button class="btn btn-primary">Save settings</button>
+        </form>
+        <a class="btn btn-primary w-100 mt-3" asp-controller="Events" asp-action="Overview" asp-route-eventId="@Model.Id">Next: @(Model.Status == EventStatus.Draft ? "publish" : "overview")</a>
+    </div>
+</div>

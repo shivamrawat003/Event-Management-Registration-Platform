@@ -1,0 +1,38 @@
+@model AdminEventsModel
+@{ ViewData["Title"] = "All events"; }
+<h1 class="h3 mb-3">All events</h1>
+<form method="get" class="d-flex gap-2 mb-3">
+    <input class="form-control" name="search" value="@Model.Search" placeholder="Event or organization" aria-label="Search events" />
+    <button class="btn btn-outline-primary">Search</button>
+</form>
+@if (Model.Events.Count == 0)
+{
+    <div class="empty-state"><p class="mb-0">No events found.</p></div>
+}
+else
+{
+    <div class="card"><div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Event</th><th>Organization</th><th>Date</th><th class="text-end">Registrations</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var ev in Model.Events)
+                {
+                    var isPublic = ev.Status != EventStatus.Draft && !ev.IsTakenDown && ev.Organization.IsActive;
+                    <tr>
+                        <td>@if (isPublic) { <a href="/event/@ev.Slug" target="_blank">@ev.Name</a> } else { @ev.Name }</td>
+                        <td>@ev.Organization.Name</td>
+                        <td>@ev.Date.ToString("d MMM yyyy")</td>
+                        <td class="text-end">@ev.RegisteredCount</td>
+                        <td><partial name="_StatusBadge" model="ev" /></td>
+                        <td class="text-end">
+                            <form asp-action="SetTakenDown" asp-route-id="@ev.Id" asp-route-takenDown="@(!ev.IsTakenDown)" method="post"
+                                  data-confirm="@(ev.IsTakenDown ? null : $"Take down {ev.Name}? The public will no longer see it.")">
+                                <button class="btn btn-sm @(ev.IsTakenDown ? "btn-outline-success" : "btn-outline-danger")">@(ev.IsTakenDown ? "Restore" : "Take down")</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div></div>
+}

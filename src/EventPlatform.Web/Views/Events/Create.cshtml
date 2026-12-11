@@ -1,0 +1,12 @@
+@model EventForm
+@{ ViewData["Title"] = "Create event"; }
+<div class="form-wide">
+    <h1 class="h3">Create event</h1>
+    <p class="text-secondary">Step 1 of 5. You can change everything later, and nothing is public until you publish.</p>
+    <form method="post" enctype="multipart/form-data">
+        <partial name="_EventForm" />
+        <button class="btn btn-primary">Save and design the page</button>
+        <a class="btn btn-link" asp-controller="Dashboard" asp-action="Index">Discard</a>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

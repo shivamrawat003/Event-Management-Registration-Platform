@@ -1,0 +1,22 @@
+@model EventForm
+@{
+    Layout = "_EventLayout";
+    var ev = (Event)ViewData["Event"]!;
+    ViewData["Title"] = "Edit " + ev.Name;
+}
+<div class="form-wide">
+    <form method="post" enctype="multipart/form-data">
+        <partial name="_EventForm" />
+        @if (ev.BannerPath is not null || ev.LogoPath is not null)
+        {
+            <p class="small text-secondary">Current images (choose a new file to replace one):</p>
+            <div class="d-flex gap-3 mb-3">
+                @if (ev.BannerPath is not null) { <img src="@ev.BannerPath" alt="Current banner" class="thumb" /> }
+                @if (ev.LogoPath is not null) { <img src="@ev.LogoPath" alt="Current logo" class="thumb" /> }
+            </div>
+        }
+        <button class="btn btn-primary">Save details</button>
+        <a class="btn btn-link" asp-controller="LandingPage" asp-action="Index" asp-route-eventId="@ev.Id">Next: landing page</a>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

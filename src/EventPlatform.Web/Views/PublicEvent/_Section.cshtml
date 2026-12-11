@@ -1,0 +1,71 @@
+@model LandingSection
+@{
+    var ev = (Event)ViewData["Event"]!;
+    var body = Model.Type == SectionType.About && string.IsNullOrWhiteSpace(Model.Body) ? ev.Description : Model.Body;
+    var venueIsLink = ev.Venue.StartsWith("https://") || ev.Venue.StartsWith("http://");
+}
+<section class="section-@Model.Type.ToString().ToLower()">
+    <h2>@Model.Title</h2>
+    @if (Model.Type == SectionType.Venue)
+    {
+        <p class="lead">
+            @if (venueIsLink) { <a href="@ev.Venue" rel="noopener noreferrer" target="_blank">Join online</a> }
+            else { @ev.Venue }
+        </p>
+        @if (ev.Mode == EventMode.Offline && !venueIsLink)
+        {
+            <p><a href="https://www.google.com/maps/search/?api=1&query=@Uri.EscapeDataString(ev.Venue)" rel="noopener noreferrer" target="_blank">Open in Google Maps</a></p>
+        }
+    }
+    @if (!string.IsNullOrWhiteSpace(body)) { <p class="pre-line">@body</p> }
+    @if (Model.ImagePath is not null) { <img class="section-image" src="@Model.ImagePath" alt="" loading="lazy" /> }
+
+    @switch (Model.Type)
+    {
+        case SectionType.Schedule:
+            <ol class="schedule">
+                @foreach (var item in Model.Items)
+                {
+                    <li><div class="time">@item.Title</div><div><strong>@item.Subtitle</strong>@if (item.Body is not null) { <p class="pre-line">@item.Body</p> }</div></li>
+                }
+            </ol>
+            break;
+        case SectionType.Speakers:
+            <div class="people">
+                @foreach (var item in Model.Items)
+                {
+                    <article>
+                        @if (item.ImagePath is not null) { <img src="@item.ImagePath" alt="@item.Title" loading="lazy" /> }
+                        else { <div class="initial" aria-hidden="true">@item.Title[..1]</div> }
+                        <h3>@item.Title</h3><div class="muted">@item.Subtitle</div><p class="pre-line">@item.Body</p>
+                    </article>
+                }
+            </div>
+            break;
+        case SectionType.Sponsors:
+            <div class="sponsors">
+                @foreach (var item in Model.Items)
+                {
+                    <div>@if (item.ImagePath is not null) { <img src="@item.ImagePath" alt="" loading="lazy" /> }<strong>@item.Title</strong><span class="muted">@item.Subtitle</span></div>
+                }
+            </div>
+            break;
+        case SectionType.Faq:
+            @foreach (var item in Model.Items)
+            {
+                <details class="faq"><summary>@item.Title</summary><p class="pre-line">@item.Body</p></details>
+            }
+            break;
+        case SectionType.Gallery:
+            <div class="gallery">
+                @foreach (var item in Model.Items)
+                {
+                    <figure><img src="@item.ImagePath" alt="@item.Title" loading="lazy" />@if (item.Title != "") { <figcaption>@item.Title</figcaption> }</figure>
+                }
+            </div>
+            break;
+        case SectionType.Contact:
+            <p>@ev.OrganizerName<br /><a href="mailto:@ev.ContactEmail">@ev.ContactEmail</a><br /><a href="tel:@ev.ContactPhone.Replace(" ", "")">@ev.ContactPhone</a></p>
+            break;
+    }
+</section>

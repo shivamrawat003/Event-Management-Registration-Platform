@@ -1,0 +1,16 @@
+@model LoginForm
+<form method="post" class="card card-body">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2" role="alert"></div>
+    <input type="hidden" asp-for="ReturnUrl" />
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" autocomplete="username" />
+        <span asp-validation-for="Email" class="field-error"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="field-error"></span>
+    </div>
+    <button class="btn btn-primary">Log in</button>
+</form>

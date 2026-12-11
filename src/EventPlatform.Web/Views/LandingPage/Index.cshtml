@@ -1,0 +1,109 @@
+@model Event
+@{
+    Layout = "_EventLayout";
+    ViewData["Title"] = "Landing page";
+    var landing = Model.LandingPage;
+    int.TryParse(Context.Request.Query["section"], out var openSection);
+}
+<div class="row g-4">
+    <div class="col-lg-6">
+        <details class="card card-body mb-3" open="@(openSection == 0)">
+            <summary class="h5 mb-0">Heading and style</summary>
+            <form asp-action="Save" asp-route-eventId="@Model.Id" method="post" enctype="multipart/form-data" class="mt-3">
+                <div class="mb-3">
+                    <label class="form-label" for="Headline">Page heading</label>
+                    <input class="form-control" id="Headline" name="Headline" value="@landing.Headline" required maxlength="150" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="Tagline">Tagline</label>
+                    <input class="form-control" id="Tagline" name="Tagline" value="@landing.Tagline" maxlength="250" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="Highlights">Highlights <span class="text-secondary small">(one per line)</span></label>
+                    <textarea class="form-control" id="Highlights" name="Highlights" rows="3" maxlength="1000">@landing.Highlights</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="BannerFile">Page banner</label>
+                    <input class="form-control" id="BannerFile" name="BannerFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp" />
+                    <div class="form-text">If you leave this empty, the event banner is used.</div>
+                    @if (landing.BannerPath is not null)
+                    {
+                        <label class="form-check mt-1"><input class="form-check-input" type="checkbox" name="RemoveBanner" value="true" /> Remove the current page banner</label>
+                    }
+                </div>
+                <fieldset class="mb-3">
+                    <legend class="form-label fs-6">Template</legend>
+                    <div class="d-flex gap-3">
+                        @foreach (var template in Enum.GetValues<LandingTemplate>())
+                        {
+                            <label class="template-choice">
+                                <input type="radio" name="Template" value="@template" checked="@(landing.Template == template)" />
+                                @(template == LandingTemplate.Classic ? "Classic: full-width banner" : "Split: text beside banner")
+                                <span class="template-sketch template-sketch-@template.ToString().ToLower()" aria-hidden="true"></span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+                <div class="row">
+                    <div class="col-4 mb-3"><label class="form-label" for="PrimaryColor">Accent</label>
+                        <input type="color" class="form-control form-control-color w-100" id="PrimaryColor" name="PrimaryColor" value="@landing.PrimaryColor" /></div>
+                    <div class="col-4 mb-3"><label class="form-label" for="BackgroundColor">Background</label>
+                        <input type="color" class="form-control form-control-color w-100" id="BackgroundColor" name="BackgroundColor" value="@landing.BackgroundColor" /></div>
+                    <div class="col-4 mb-3"><label class="form-label" for="TextColor">Text</label>
+                        <input type="color" class="form-control form-control-color w-100" id="TextColor" name="TextColor" value="@landing.TextColor" /></div>
+                    <div class="col-6 mb-3"><label class="form-label" for="Font">Font</label>
+                        <select class="form-select" id="Font" name="Font">
+                            @foreach (var font in LandingDefaults.Fonts.Keys) { <option selected="@(font == landing.Font)">@font</option> }
+                        </select></div>
+                    <div class="col-6 mb-3"><label class="form-label" for="ButtonStyle">Buttons</label>
+                        <select class="form-select" id="ButtonStyle" name="ButtonStyle">
+                            @foreach (var style in Enum.GetValues<ButtonStyle>()) { <option selected="@(style == landing.ButtonStyle)">@style</option> }
+                        </select></div>
+                </div>
+                <button class="btn btn-primary">Save heading and style</button>
+            </form>
+        </details>
+
+        <h2 class="h5">Sections</h2>
+        <p class="text-secondary small">Drag a section by its handle, or use the arrows, to change the order.</p>
+        <div data-sortable="@Url.Action("OrderSections", new { eventId = Model.Id })">
+            @foreach (var block in Model.Sections)
+            {
+                <div class="card mb-2 sortable" data-id="@block.Id" id="section-@block.Id">
+                    <div class="builder-bar">
+                        <span class="drag-handle" draggable="true" title="Drag to reorder" aria-hidden="true">&#8942;&#8942;</span>
+                        <div class="flex-grow-1 text-break"><strong>@block.Title</strong>
+                            @if (block.Title != block.Type.DisplayName()) { <span class="text-secondary small">@block.Type.DisplayName()</span> }</div>
+                        <form asp-action="MoveSection" asp-route-eventId="@Model.Id" asp-route-sectionId="@block.Id" asp-route-up="true" method="post">
+                            <button class="btn btn-sm btn-light" aria-label="Move @block.Title up">&uarr;</button></form>
+                        <form asp-action="MoveSection" asp-route-eventId="@Model.Id" asp-route-sectionId="@block.Id" asp-route-up="false" method="post">
+                            <button class="btn btn-sm btn-light" aria-label="Move @block.Title down">&darr;</button></form>
+                        <form asp-action="DeleteSection" asp-route-eventId="@Model.Id" asp-route-sectionId="@block.Id" method="post" data-confirm="Remove this section and everything in it?">
+                            <button class="btn btn-sm btn-light text-danger" aria-label="Remove @block.Title">Remove</button></form>
+                    </div>
+                    <details class="px-3 pb-3" open="@(block.Id == openSection)">
+                        <summary class="text-primary">Edit content</summary>
+                        <partial name="_SectionEditor" model="block" />
+                    </details>
+                </div>
+            }
+        </div>
+        @if (Model.Sections.Count == 0) { <div class="empty-state mb-2"><p class="mb-0">No sections yet. Add one below.</p></div> }
+        <form asp-action="AddSection" asp-route-eventId="@Model.Id" method="post" class="input-group mt-3">
+            <select class="form-select" name="type" aria-label="Section to add">
+                @foreach (var type in Enum.GetValues<SectionType>()) { <option value="@type">@type.DisplayName()</option> }
+            </select>
+            <button class="btn btn-outline-primary">Add section</button>
+        </form>
+    </div>
+    <div class="col-lg-6">
+        <div class="preview-panel">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h5 mb-0">Preview</h2>
+                <a asp-controller="Events" asp-action="Preview" asp-route-eventId="@Model.Id" target="_blank">Open full page</a>
+            </div>
+            <iframe id="preview" src="@Url.Action("Preview", "Events", new { eventId = Model.Id })" title="Landing page preview"></iframe>
+            <a class="btn btn-primary w-100 mt-2" asp-controller="FormBuilder" asp-action="Index" asp-route-eventId="@Model.Id">Next: registration form</a>
+        </div>
+    </div>
+</div>

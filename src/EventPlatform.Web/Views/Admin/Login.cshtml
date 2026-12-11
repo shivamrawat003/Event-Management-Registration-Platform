@@ -1,0 +1,7 @@
+@model LoginForm
+@{ ViewData["Title"] = "Admin log in"; }
+<div class="form-narrow form-login">
+    <h1 class="h3 mb-3">Platform admin log in</h1>
+    <partial name="_LoginForm" />
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,17 @@
+@model Event
+@if (Model.IsTakenDown)
+{
+    <span class="badge text-bg-danger">Taken down</span>
+}
+else if (Model.Status == EventStatus.Published)
+{
+    <span class="badge text-bg-success">Published</span>
+}
+else if (Model.Status == EventStatus.Cancelled)
+{
+    <span class="badge text-bg-dark">Cancelled</span>
+}
+else
+{
+    <span class="badge text-bg-secondary">Draft</span>
+}

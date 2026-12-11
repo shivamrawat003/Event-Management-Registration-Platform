@@ -1,0 +1,53 @@
+@model DashboardModel
+@{ ViewData["Title"] = "Dashboard"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Dashboard</h1>
+    <a class="btn btn-primary" asp-controller="Events" asp-action="Create">Create event</a>
+</div>
+<div class="stats mb-4">
+    <div class="stat"><div class="stat-value">@Model.TotalEvents</div>Events created</div>
+    <div class="stat"><div class="stat-value">@Model.ActiveEvents</div>Active events</div>
+    <div class="stat"><div class="stat-value">@Model.TotalRegistrations</div>Registrations</div>
+</div>
+@if (Model.TotalEvents == 0)
+{
+    <div class="empty-state">
+        <h2 class="h5">Create your first event</h2>
+        <p>Five short steps: details, landing page, form, tickets and publish.</p>
+        <a class="btn btn-primary" asp-controller="Events" asp-action="Create">Create event</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <h2 class="h5">Upcoming events</h2>
+            <partial name="_EventList" model="Model.Upcoming" view-data='new ViewDataDictionary(ViewData) { ["Empty"] = "Nothing coming up. Create an event to get going." }' />
+            <h2 class="h5 mt-4">Past events</h2>
+            <partial name="_EventList" model="Model.Past" view-data='new ViewDataDictionary(ViewData) { ["Empty"] = "Events appear here once they are over." }' />
+        </div>
+        <div class="col-lg-5">
+            <h2 class="h5">Recent registrations</h2>
+            @if (Model.Recent.Count == 0)
+            {
+                <div class="empty-state"><p class="mb-0">No one has registered yet. Publish an event and share its link.</p></div>
+            }
+            else
+            {
+                <div class="list-group">
+                    @foreach (var r in Model.Recent)
+                    {
+                        <a class="list-group-item list-group-item-action" asp-controller="Participants" asp-action="Details"
+                           asp-route-eventId="@r.EventId" asp-route-registrationId="@r.Id">
+                            <div class="d-flex justify-content-between gap-2">
+                                <strong class="text-break">@r.FullName</strong>
+                                <span class="text-secondary small text-nowrap">@Clock.ToLocal(r.CreatedAtUtc).ToString("d MMM, h:mm tt")</span>
+                            </div>
+                            <div class="small text-secondary">@r.Event.Name, @r.TicketCategory.Name</div>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}

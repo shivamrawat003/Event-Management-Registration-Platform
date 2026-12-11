@@ -1,0 +1,33 @@
+@model EventPageModel
+@{
+    var ev = Model.Event;
+    var eventSeats = ev.SeatsRemaining;
+}
+<p class="seats"><strong>@eventSeats</strong> @(eventSeats == 1 ? "seat" : "seats") left. Registration closes @ev.EffectiveClosesAt.ToString("d MMM yyyy, h:mm tt").</p>
+@if (Model.FormError is not null) { <p class="form-error" role="alert">@Model.FormError</p> }
+<form method="post" action="/event/@ev.Slug" enctype="multipart/form-data" class="register-form">
+    <fieldset disabled="@Model.IsPreview">
+        @if (!Model.IsPreview) { @Html.AntiForgeryToken() }
+        <div class="question">
+            <div class="label" id="ticket-label">Ticket <span class="required">*</span></div>
+            <div class="tickets" role="radiogroup" aria-labelledby="ticket-label">
+                @foreach (var ticket in ev.TicketCategories)
+                {
+                    var left = Math.Min(ticket.SeatsRemaining, eventSeats);
+                    var selected = left > 0 && (Model.TicketCategoryId == ticket.Id || (Model.TicketCategoryId is null && ev.TicketCategories.Count == 1));
+                    <label class="ticket @(left == 0 ? "sold-out" : null)">
+                        <input type="radio" name="ticketCategoryId" value="@ticket.Id" required disabled="@(left == 0)" checked="@selected" />
+                        <span><strong>@ticket.Name</strong>
+                            @if (!string.IsNullOrEmpty(ticket.Description)) { <span class="muted">@ticket.Description</span> }
+                            <span class="muted">@(left == 0 ? "Sold out" : $"{left} left")</span></span>
+                    </label>
+                }
+            </div>
+        </div>
+        @foreach (var field in ev.FormFields)
+        {
+            <partial name="_FormField" model="(field, Model.Submission)" />
+        }
+        <button class="button">@(Model.IsPreview ? "Register (disabled in preview)" : "Register")</button>
+    </fieldset>
+</form>

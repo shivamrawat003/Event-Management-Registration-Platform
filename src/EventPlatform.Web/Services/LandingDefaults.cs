@@ -83,3 +83,22 @@ public static partial class LandingDefaults
     [GeneratedRegex(@"^https?://(?:www\.)?vimeo\.com/(\d+)")]
     private static partial Regex VimeoPattern();
 }
+
+public static class LandingTheme
+{
+    /// <summary>The page's colors and font as CSS variables. All values were validated when saved.</summary>
+    public static string ToCss(LandingPage page)
+    {
+        var radius = page.ButtonStyle switch { ButtonStyle.Pill => "999px", ButtonStyle.Square => "0", _ => "8px" };
+        return $"--primary:{page.PrimaryColor};--on-primary:{ReadableOn(page.PrimaryColor)};--bg:{page.BackgroundColor};" +
+               $"--text:{page.TextColor};--font:{LandingDefaults.Fonts.GetValueOrDefault(page.Font, "sans-serif")};--radius:{radius}";
+    }
+
+    /// <summary>Black or white, whichever is easier to read on the given background.</summary>
+    public static string ReadableOn(string hexColor)
+    {
+        var rgb = Convert.ToInt32(hexColor[1..], 16);
+        var (r, g, b) = (rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255);
+        return r * 0.299 + g * 0.587 + b * 0.114 > 150 ? "#000000" : "#ffffff";
+    }
+}

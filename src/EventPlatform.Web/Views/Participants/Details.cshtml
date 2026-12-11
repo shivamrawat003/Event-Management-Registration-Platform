@@ -1,0 +1,33 @@
+@model Registration
+@{
+    Layout = "_EventLayout";
+    ViewData["Title"] = Model.FullName;
+}
+<p><a asp-action="Index" asp-route-eventId="@Model.EventId">All participants</a></p>
+<section class="card card-body form-wide">
+    <h2 class="h4 text-break">@Model.FullName</h2>
+    <dl class="details mb-0">
+        <dt>Registration ID</dt><dd>@Model.Code</dd>
+        <dt>Ticket</dt><dd>@Model.TicketCategory.Name</dd>
+        <dt>Registered</dt><dd>@Clock.ToLocal(Model.CreatedAtUtc).ToString("d MMM yyyy, h:mm tt")</dd>
+        <dt>Confirmation email</dt><dd>@(Model.ConfirmationEmailSent ? "Sent" : "Not sent")</dd>
+        @foreach (var answer in Model.Answers.OrderBy(a => a.Id))
+        {
+            <dt>@answer.FieldLabel</dt>
+            <dd>
+                @if (answer.StoredFileName is not null)
+                {
+                    <a asp-action="Download" asp-route-eventId="@Model.EventId" asp-route-answerId="@answer.Id">@answer.Value</a>
+                }
+                else if (answer.Value == "")
+                {
+                    <span class="text-secondary">No answer</span>
+                }
+                else
+                {
+                    <span class="pre-line">@answer.Value</span>
+                }
+            </dd>
+        }
+    </dl>
+</section>

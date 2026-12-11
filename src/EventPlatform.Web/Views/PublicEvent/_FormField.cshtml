@@ -1,0 +1,62 @@
+@model (FormField Field, FormSubmission Submission)
+@{
+    var (field, submission) = Model;
+    var name = RegistrationFormReader.InputName(field);
+    var value = submission.ValueOf(field);
+    var error = submission.Errors.GetValueOrDefault(field.Id);
+    var errorId = error is null ? null : name + "-error";
+    var limit = RegistrationFormReader.LengthLimit(field);
+    var isGroup = field.Type is FieldType.Radio or FieldType.Checkbox;
+    string? N(decimal? n) => n?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}
+@functions {
+    static string InputType(FieldType type) => type switch
+    {
+        FieldType.Email => "email", FieldType.Phone => "tel", FieldType.Number => "number",
+        FieldType.Date => "date", _ => "text"
+    };
+}
+<div class="question @(error is null ? null : "has-error")" role="@(isGroup ? "group" : null)" aria-labelledby="@(isGroup ? name + "-label" : null)"
+     data-require-one="@(field is { Type: FieldType.Checkbox, IsRequired: true } ? "true" : null)">
+    @if (isGroup)
+    {
+        <div class="label" id="@name-label">@field.Label @if (field.IsRequired) { <span class="required">*</span> }</div>
+        @foreach (var option in field.Options)
+        {
+            <label class="option">
+                <input type="@(field.Type == FieldType.Radio ? "radio" : "checkbox")" name="@name" value="@option.Text"
+                       checked="@submission.IsSelected(field, option.Text)" required="@(field.Type == FieldType.Radio && field.IsRequired)" /> @option.Text
+            </label>
+        }
+    }
+    else
+    {
+        <label class="label" for="@name">@field.Label @if (field.IsRequired) { <span class="required">*</span> }</label>
+        @switch (field.Type)
+        {
+            case FieldType.LongText:
+                <textarea id="@name" name="@name" rows="4" required="@field.IsRequired" minlength="@field.MinLength" maxlength="@limit" placeholder="@field.Placeholder" aria-describedby="@errorId">@value</textarea>
+                break;
+            case FieldType.Dropdown:
+                <select id="@name" name="@name" required="@field.IsRequired" aria-describedby="@errorId">
+                    <option value="">Choose one</option>
+                    @foreach (var option in field.Options) { <option selected="@(option.Text == value)">@option.Text</option> }
+                </select>
+                break;
+            case FieldType.File:
+                <input id="@name" name="@name" type="file" required="@field.IsRequired" accept="@string.Join(",", FileStorage.DocumentExtensions)" aria-describedby="@errorId" />
+                <div class="muted">PDF, Word, JPG or PNG, up to 5 MB.</div>
+                break;
+            case FieldType.Number:
+                <input id="@name" name="@name" type="number" step="any" min="@N(field.MinValue)" max="@N(field.MaxValue)" value="@value" required="@field.IsRequired" placeholder="@field.Placeholder" aria-describedby="@errorId" />
+                break;
+            default:
+                <input id="@name" name="@name" type="@InputType(field.Type)" value="@value" required="@field.IsRequired"
+                       minlength="@field.MinLength" maxlength="@limit" placeholder="@field.Placeholder" aria-describedby="@errorId"
+                       pattern="@(field.Type == FieldType.Phone ? @"\+?[0-9][0-9 \-\(\)]{6,18}" : null)"
+                       title="@(field.Type == FieldType.Phone ? "Digits, with an optional + in front" : null)" />
+                break;
+        }
+    }
+    @if (error is not null) { <div class="error-text" id="@errorId">@error</div> }
+</div>

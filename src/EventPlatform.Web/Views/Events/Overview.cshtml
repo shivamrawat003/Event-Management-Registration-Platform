@@ -1,0 +1,99 @@
+@model EventOverviewModel
+@{
+    Layout = "_EventLayout";
+    var ev = Model.Event;
+    ViewData["Title"] = ev.Name;
+    var publicUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/event/{ev.Slug}";
+    var busiest = Math.Max(1, Model.Daily.Max(d => d.Count));
+}
+@if (ev.IsTakenDown)
+{
+    <div class="alert alert-danger">The platform admin has taken this event down, so the public cannot see it. Please contact them.</div>
+}
+@if (ev.Status == EventStatus.Draft)
+{
+    <section class="card card-body mb-4">
+        <h2 class="h5">Ready to publish?</h2>
+        <p>Your page will open at <strong class="text-break">@publicUrl</strong>. Check how it looks first.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <form asp-action="Publish" asp-route-eventId="@ev.Id" method="post"><button class="btn btn-primary">Publish event</button></form>
+            <a class="btn btn-outline-primary" asp-action="Preview" asp-route-eventId="@ev.Id" target="_blank">Preview page</a>
+        </div>
+    </section>
+}
+else if (!ev.IsTakenDown)
+{
+    <section class="card card-body mb-4">
+        <label for="publicUrl" class="form-label fw-semibold">Public link</label>
+        <div class="input-group">
+            <input id="publicUrl" class="form-control" value="@publicUrl" readonly />
+            <button class="btn btn-outline-primary" type="button" data-copy="#publicUrl">Copy</button>
+            <a class="btn btn-outline-primary" href="@publicUrl" target="_blank">Open</a>
+        </div>
+        <div class="form-text">@(Model.ClosedReason ?? $"Registration is open until {ev.EffectiveClosesAt:d MMM yyyy, h:mm tt}.")</div>
+    </section>
+}
+<div class="stats mb-4">
+    <div class="stat"><div class="stat-value">@ev.RegisteredCount</div>Registrations</div>
+    <div class="stat"><div class="stat-value">@ev.SeatsRemaining</div>Seats remaining</div>
+</div>
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <section class="card card-body h-100">
+            <h2 class="h5">By ticket category</h2>
+            @foreach (var ticket in ev.TicketCategories.OrderBy(t => t.SortOrder))
+            {
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between"><span class="text-break">@ticket.Name</span>
+                        <span class="text-secondary small text-nowrap">@ticket.RegisteredCount of @ticket.Quantity taken</span></div>
+                    <progress class="seat-bar" max="@ticket.Quantity" value="@ticket.RegisteredCount" aria-label="@ticket.Name seats taken"></progress>
+                </div>
+            }
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="card card-body h-100">
+            <h2 class="h5">Registrations, last 14 days</h2>
+            <div class="bar-chart" role="img" aria-label="@Model.Daily.Sum(d => d.Count) registrations in the last 14 days">
+                @foreach (var day in Model.Daily)
+                {
+                    <div class="bar-column" title="@day.Day.ToString("d MMM"): @day.Count">
+                        <span class="bar-value">@(day.Count > 0 ? day.Count : "")</span>
+                        <div class="bar" style="height:@(day.Count * 100 / busiest)px"></div>
+                        <span class="bar-label">@day.Day.Day</span>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</div>
+<section class="card card-body">
+    <h2 class="h5">Event actions</h2>
+    <div class="d-flex flex-wrap gap-2">
+        @if (ev.Status == EventStatus.Published)
+        {
+            <form asp-action="SetRegistrations" asp-route-eventId="@ev.Id" asp-route-closed="@(!ev.RegistrationsClosed)" method="post">
+                <button class="btn btn-outline-primary">@(ev.RegistrationsClosed ? "Reopen registrations" : "Close registrations")</button>
+            </form>
+            <form asp-action="Unpublish" asp-route-eventId="@ev.Id" method="post" data-confirm="Hide this event from the public?">
+                <button class="btn btn-outline-secondary">Unpublish</button>
+            </form>
+        }
+        @if (ev.Status == EventStatus.Published || (ev.Status == EventStatus.Draft && ev.RegisteredCount > 0))
+        {
+            <form asp-action="Cancel" asp-route-eventId="@ev.Id" method="post" data-confirm="Cancel this event? This cannot be undone.">
+                <button class="btn btn-outline-danger">Cancel event</button>
+            </form>
+        }
+        @if (ev.RegisteredCount == 0)
+        {
+            <form asp-action="Delete" asp-route-eventId="@ev.Id" method="post" data-confirm="Delete this event for good?">
+                <button class="btn btn-outline-danger">Delete event</button>
+            </form>
+        }
+        else
+        {
+            <span class="text-secondary small align-self-center">Events with participants can be cancelled but not deleted.</span>
+        }
+    </div>
+</section>
