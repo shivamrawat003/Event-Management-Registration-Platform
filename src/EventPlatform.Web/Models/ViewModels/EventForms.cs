@@ -88,9 +88,9 @@ public class LandingPageForm : IValidatableObject
     [Required, StringLength(150)] public string Headline { get; set; } = "";
     [StringLength(250)] public string? Tagline { get; set; }
     [StringLength(1000)] public string? Highlights { get; set; }
-    [Required, RegularExpression(Patterns.HexColor)] public string PrimaryColor { get; set; } = "";
-    [Required, RegularExpression(Patterns.HexColor)] public string BackgroundColor { get; set; } = "";
-    [Required, RegularExpression(Patterns.HexColor)] public string TextColor { get; set; } = "";
+    [Required, RegularExpression(Patterns.HexColor, ErrorMessage = "Choose a valid color.")] public string PrimaryColor { get; set; } = "";
+    [Required, RegularExpression(Patterns.HexColor, ErrorMessage = "Choose a valid color.")] public string BackgroundColor { get; set; } = "";
+    [Required, RegularExpression(Patterns.HexColor, ErrorMessage = "Choose a valid color.")] public string TextColor { get; set; } = "";
     [Required] public string Font { get; set; } = "";
     public ButtonStyle ButtonStyle { get; set; }
     public IFormFile? BannerFile { get; set; }
