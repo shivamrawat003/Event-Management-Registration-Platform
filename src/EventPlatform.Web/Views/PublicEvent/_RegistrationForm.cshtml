@@ -26,7 +26,7 @@
         </div>
         @foreach (var field in ev.FormFields)
         {
-            <partial name="_FormField" model="(field, Model.Submission)" />
+            <partial name="~/Views/PublicEvent/_FormField.cshtml" model="(field, Model.Submission)" />
         }
         <button class="button">@(Model.IsPreview ? "Register (disabled in preview)" : "Register")</button>
     </fieldset>

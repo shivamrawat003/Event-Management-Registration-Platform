@@ -50,13 +50,13 @@
         }
         @foreach (var section in ev.Sections)
         {
-            <partial name="_Section" model="section" view-data='new ViewDataDictionary(ViewData) { ["Event"] = ev }' />
+            <partial name="~/Views/PublicEvent/_Section.cshtml" model="section" view-data='new ViewDataDictionary(ViewData) { ["Event"] = ev }' />
         }
         <section id="register">
             <h2>Register</h2>
             @if (isOpen)
             {
-                <partial name="_RegistrationForm" />
+                <partial name="~/Views/PublicEvent/_RegistrationForm.cshtml" />
             }
             else
             {
